@@ -1,0 +1,47 @@
+# Compiled Java bytecode
+*.class
+
+# Packaged archives and native installers (build outputs)
+*.jar
+*.war
+*.ear
+*.exe
+*.msi
+
+# Build and distribution output directories
+build/
+out/
+target/
+dist/
+bin/
+
+# IDE-specific files and directories
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.metadata/
+*.sublime-workspace
+*.sublime-project
+
+# Python / local environment artifacts
+.venv/
+__pycache__/
+*.py[cod]
+
+# Temporary, log, and OS-generated files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+hs_err_pid*.log

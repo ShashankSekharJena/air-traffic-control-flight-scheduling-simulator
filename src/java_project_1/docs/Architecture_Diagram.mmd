@@ -1,0 +1,57 @@
+flowchart TB
+    User["User (ATC Operator)"]
+
+    subgraph UI["Presentation Layer"]
+        SwingDash["Java Swing Dashboard (Dashboard.java)"]
+        ConsoleUI["Console Interface (Main.java)"]
+        Panels["Operations & Monitoring Panels<br/>(FlightRegistrationPanel, QueuePanel, RunwayPanel, HistoryPanel)"]
+    end
+
+    subgraph Engine["Coordination Layer"]
+        FSE["FlightSchedulingEngine<br/>(Emergency-First + Alternating Normal Policy)"]
+    end
+
+    subgraph Core["Shared Backend Data Structures (Single Instances)"]
+        FM["FlightManager<br/>(LinkedList&lt;Flight&gt;)"]
+        LQ["LandingQueue<br/>(FIFO Queue&lt;Flight&gt;)"]
+        TQ["TakeoffQueue<br/>(FIFO Queue&lt;Flight&gt;)"]
+        EQ["EmergencyQueue<br/>(PriorityQueue&lt;Flight&gt; + Comparator)"]
+        HM["HistoryManager<br/>(LIFO Stack&lt;String&gt;)"]
+    end
+
+    subgraph Runways["Runway Resource Layer"]
+        RM["RunwayManager<br/>(ArrayList&lt;Runway&gt;)"]
+        R1["Runway: RWY-01"]
+        R2["Runway: RWY-02"]
+        R3["Runway: RWY-03"]
+    end
+
+    User --> SwingDash
+    User --> ConsoleUI
+    SwingDash --> Panels
+    Panels --> FSE
+    ConsoleUI --> FSE
+
+    Panels -.->|register / search / view| FM
+    Panels -.->|enqueue requests / view| LQ
+    Panels -.->|enqueue requests / view| TQ
+    Panels -.->|enqueue emergency / view| EQ
+    Panels -.->|non-destructive snapshot| HM
+    Panels -.->|live runway status| RM
+
+    ConsoleUI -.->|register / search / enqueue| FM
+    ConsoleUI -.->|add requests| LQ
+    ConsoleUI -.->|add requests| TQ
+    ConsoleUI -.->|add emergency| EQ
+    ConsoleUI -.->|log / view / undo| HM
+
+    FSE -->|lookup & shared refs| FM
+    FSE -->|poll next landing| LQ
+    FSE -->|poll next takeoff| TQ
+    FSE -->|poll highest priority| EQ
+    FSE -->|record schedule & completion| HM
+    FSE -->|allocate & release| RM
+
+    RM --> R1
+    RM --> R2
+    RM --> R3
